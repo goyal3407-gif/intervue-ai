@@ -507,6 +507,14 @@ body.fs-l .msg .txt { line-height: 1.75; }
 #jdText { flex: 1; min-width: 240px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; font-family: inherit; font-size: 13px; resize: vertical; }
 
 /* ===== Intervue AI: sirf interview ===== */
+
+  /* v1.3.2 UX pass */
+  #charCount { font-size: 11px; opacity: .65; white-space: nowrap; align-self: center; }
+  #charCount.warn { color: #fbbf24; opacity: 1; }
+  #charCount.over { color: #f87171; opacity: 1; font-weight: 700; }
+  #shortcutHelp { display: none; margin: 0 12px 8px; padding: 10px 14px; border: 1px solid rgba(127,127,127,.35); border-radius: 10px; font-size: 13px; line-height: 1.9; }
+  #shortcutHelp kbd { background: rgba(127,127,127,.22); border-radius: 4px; padding: 1px 6px; font-family: inherit; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid #60a5fa; outline-offset: 1px; }
 </style>
 </head>
 <body>
@@ -682,10 +690,10 @@ body.fs-l .msg .txt { line-height: 1.75; }
     </div>
     <div class="keybar" id="customBar">
       <span>&#10133; Apni API jodo:</span>
-      <input type="text" id="customName" placeholder="Naam (jaise MyAPI)" style="width:120px;">
-      <input type="text" id="customBase" placeholder="Base URL (https://.../v1)" style="flex:1; min-width:170px;">
-      <input type="text" id="customModel" placeholder="Model ka naam" style="width:160px;">
-      <input type="password" id="customKey" placeholder="API key" style="width:140px;">
+      <input type="text" id="customName" aria-label="Custom provider ka naam" placeholder="Naam (jaise MyAPI)" style="width:120px;">
+      <input type="text" id="customBase" aria-label="Custom provider base URL" inputmode="url" placeholder="Base URL (https://.../v1)" style="flex:1; min-width:170px;">
+      <input type="text" id="customModel" aria-label="Custom provider model" placeholder="Model ka naam" style="width:160px;">
+      <input type="password" id="customKey" aria-label="Custom provider API key" autocomplete="off" placeholder="API key" style="width:140px;">
       <label style="display:flex; align-items:center; gap:4px;"><input type="checkbox" id="customVision"> Photo samajhta hai</label>
       <button id="addCustomBtn">Add karo</button>
     </div>
@@ -828,7 +836,7 @@ body.fs-l .msg .txt { line-height: 1.75; }
       <aside class="chatside" id="chatSide">
         <button class="newchatbtn" id="sideNewChat" type="button">+ New Chat</button>
         <div style="font-size:12px; opacity:.7;">Purani chats — click karke kholo:</div>
-        <input id="chatSearch" type="text" placeholder="\u{1F50E} Chat dhoondo...">
+        <input id="chatSearch" type="text" aria-label="Chat dhoondo" placeholder="\u{1F50E} Chat dhoondo...">
         <div id="chatList"></div>
         <div style="flex:1;"></div>
         <button class="navbtn" id="sideThemeBtn" type="button">&#127769; Theme badlo</button>
@@ -840,6 +848,7 @@ body.fs-l .msg .txt { line-height: 1.75; }
       <span style="flex:1;"></span>
       <button class="navbtn" id="headClearBtn" title="Nayi chat shuru karo">&#129529; New chat</button>
       <button class="navbtn" id="chatsBtn" title="Purani chats — har topic ki alag chat, puri memory ke saath">&#128172; Chats</button>
+      <button class="navbtn" id="shortcutHelpBtn" type="button" title="Keyboard shortcuts (Ctrl+/)" aria-label="Keyboard shortcuts dikhao">? Shortcuts</button>
       <button class="navbtn" id="optToggleBtn" title="Interview options — JD, Live Suno, Screenshot (dikhao / chhupao)">&#127919; Options</button>
     </div>
     <div class="chatwrap">
@@ -855,8 +864,9 @@ body.fs-l .msg .txt { line-height: 1.75; }
     </div>
     <div id="rememberStrip" title="AI ko kya-kya yaad hai — dekho"><span id="rememberText">AI ki yaad: —</span><div class="rdet" id="rememberDetail"></div></div>
     <div id="limitBar" style="display:none;"><div class="track"><div id="limitFill"></div></div><span id="limitText"></span></div>
-    <div id="dupToast" style="display:none;"></div>
-    <div id="activityLine"></div>
+    <div id="dupToast" style="display:none;" role="status" aria-live="polite"></div>
+    <div id="activityLine" role="status" aria-live="polite"></div>
+    <div id="shortcutHelp" role="region" aria-label="Keyboard shortcuts"><b>Keyboard shortcuts</b> <button class="navbtn" id="shortcutHelpClose" type="button" style="float:right;">Band karo</button><br><kbd>Enter</kbd> sawal bhejo &nbsp; <kbd>Shift+Enter</kbd> nayi line &nbsp; <kbd>Ctrl+/</kbd> ye help &nbsp; <kbd>Esc</kbd> help band<br><kbd>Ctrl+Shift+P</kbd> main window dikhao/chhupao &nbsp; <kbd>Ctrl+Shift+T</kbd> floating chat &nbsp; <kbd>Ctrl+Shift+S</kbd> screenshot + sawal &nbsp; <kbd>Ctrl+Shift+Q</kbd> app band</div>
     <div id="prepRow">
         <button class="pchip" type="button" data-q="Mere resume ke hisaab se Tell me about yourself ka jawab 4-5 bolne-layak points me do.">Self Intro</button>
         <button class="pchip" type="button" data-q="Meri strengths ko mere resume ke asal kaam se jodkar 3 bolne-layak points me do.">Strengths</button>
@@ -877,7 +887,8 @@ body.fs-l .msg .txt { line-height: 1.75; }
       <button class="navbtn" id="shotBtn" title="Poori screen ka screenshot lo" aria-label="Screenshot lo">&#128247; Screenshot</button>
       <button class="navbtn" id="listenBtn" title="Live Class Mode — student ka sawal live translate + live jawab" aria-label="Live Class Mode">&#127911; Suno</button>
       <button class="navbtn" id="micBtn" title="Bol kar doubt puchho" aria-label="Bol kar doubt puchho">&#127908; Bol</button>
-      <textarea id="chatText" rows="1" placeholder="Apna sawal likho..." aria-label="Apna sawal likho"></textarea>
+      <textarea id="chatText" rows="1" placeholder="Apna sawal likho..." aria-label="Apna sawal likho" aria-describedby="charCount"></textarea>
+      <span id="charCount" title="Sawal ki lambai (zyada se zyada 8000 characters)">0/8000</span>
       <button class="navbtn" id="ghostLastBtn" type="button" title="Pichhla jawab ghost type karo">&#9000; Type</button>
       <select id="providerQuick" aria-label="Provider switch" title="Provider / model switch"></select>
       <button class="navbtn" id="langPill" type="button" title="Jawab ki bhasha badlo">EN</button>
@@ -888,9 +899,9 @@ body.fs-l .msg .txt { line-height: 1.75; }
       <aside id="optPanel"><div id="optDrag" title="Drag karke panel chauda/patla karo"></div><div class="optHead"><b>&#127919; Interview Options</b><span style="flex:1;"></span><button class="navbtn" id="optHideBtn" type="button">&raquo; Chhupao</button></div>
     <div id="ivPanel">
       <div class="ivHead"><b>&#127919; Interview Mode</b><span class="ivState">ON - jawab first-person, bolne-layak points me, Race mode (sabse tez)</span><span style="flex:1;"></span><button class="navbtn" id="ivLiveBtn">&#127911; Live Suno</button><button class="navbtn" id="ivShotBtn">&#128247; Screenshot</button></div>
-      <div class="ivRow"><span id="ivResumeState">Resume: -</span><textarea id="jdText" rows="2" placeholder="Yahan Job Description (JD) paste karo - jawab isi role ke hisaab se ayenge. Ek baar paste karna hai, save apne aap ho jayega."></textarea></div>
+      <div class="ivRow"><span id="ivResumeState">Resume: -</span><textarea id="jdText" rows="2" aria-label="Job description" placeholder="Yahan Job Description (JD) paste karo - jawab isi role ke hisaab se ayenge. Ek baar paste karna hai, save apne aap ho jayega."></textarea></div>
       <div class="ivRow"><span style="font-size:12.5px; padding-top:6px;">JD slots:</span><button class="navbtn" type="button" data-jdslot="1">JD 1</button><button class="navbtn" type="button" data-jdslot="2">JD 2</button><button class="navbtn" type="button" data-jdslot="3">JD 3</button><span style="font-size:12px; opacity:.7;">(button dabane se wo JD load; JD box badalte hi usi slot me save)</span></div>
-      <div class="ivRow"><textarea id="ivNotes" rows="2" placeholder="Apne khaas points yahan likho - salary expectation, yaad rakhne wali baatein... (apne aap save ho jata hai)"></textarea></div>
+      <div class="ivRow"><textarea id="ivNotes" rows="2" aria-label="Apne khaas points" placeholder="Apne khaas points yahan likho - salary expectation, yaad rakhne wali baatein... (apne aap save ho jata hai)"></textarea></div>
       <div class="ivRow">
         <button class="chip" type="button" data-q="Isi jawab ko aur short aur bolne-layak bana do - sirf 2-3 points.">&#128483; Short bolo</button>
         <button class="chip" type="button" data-q="Isi jawab ko aur confident aur professional andaaz me bolo, first person me.">&#128170; Confident</button>
@@ -1188,6 +1199,11 @@ body.fs-l .msg .txt { line-height: 1.75; }
     const key = document.getElementById('customKey').value.trim();
     const vision = document.getElementById('customVision').checked;
     if (!name || !base || !model || !key) { addMsg('sys', 'Custom API ke liye Naam, Base URL, Model aur Key — chaaro chahiye.'); return; }
+    let baseUrl = null;
+    try { baseUrl = new URL(base); } catch (e) { /* neeche handle hoga */ }
+    const isLocal = baseUrl && (baseUrl.hostname === 'localhost' || baseUrl.hostname === '127.0.0.1');
+    if (!baseUrl || (baseUrl.protocol !== 'https:' && !(isLocal && baseUrl.protocol === 'http:'))) { addMsg('sys', 'Base URL sahi nahi hai — https:// se shuru hone wala poora URL daalo (jaise https://api.example.com/v1). Sirf apne PC ke local server ke liye http://localhost chalega.'); document.getElementById('customBase').focus(); return; }
+    if (name.length > 40 || model.length > 120) { addMsg('sys', 'Naam (40) ya Model (120) bahut lamba hai — chhota karke daalo.'); return; }
     const list = customProviders().filter((c) => c.name !== name);
     list.push({ name: name, base: base, model: model, key: key, vision: vision });
     saveCustomProviders(list);
@@ -1512,6 +1528,15 @@ body.fs-l .msg .txt { line-height: 1.75; }
   function growInput() {
     chatText.style.height = 'auto';
     chatText.style.height = Math.min(chatText.scrollHeight, 132) + 'px';
+    updateCharCount();
+  }
+  function updateCharCount() {
+    const cc = document.getElementById('charCount');
+    if (!cc) return;
+    const n = chatText.value.length;
+    cc.textContent = n + '/8000';
+    cc.className = n > 8000 ? 'over' : (n > 7000 ? 'warn' : '');
+    cc.title = n > 8000 ? 'Sawal 8000 characters se lamba hai — chhota karo, warna bheja nahi jayega' : 'Sawal ki lambai (zyada se zyada 8000 characters)';
   }
 
   function showToast(msg, ms) {
@@ -1547,7 +1572,7 @@ body.fs-l .msg .txt { line-height: 1.75; }
       cp.type = 'button';
       cp.textContent = '📋 Copy';
       cp.setAttribute('aria-label', 'Jawab copy karo');
-      cp.addEventListener('click', () => { try { navigator.clipboard.writeText(d._raw || t.textContent); } catch (e) { /* ignore */ } });
+      cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(d._raw || t.textContent); const old = cp.textContent; cp.textContent = '✓ Copied'; setTimeout(() => { cp.textContent = old; }, 1500); } catch (e) { showToast('Copy nahi ho paya — jawab select karke Ctrl+C dabao.'); } });
       const rg = document.createElement('button');
       rg.type = 'button';
       rg.textContent = '🔄 Dobara';
@@ -1679,7 +1704,7 @@ body.fs-l .msg .txt { line-height: 1.75; }
   async function askAIInner(forcedQ) {
     const keyBag = makeKeyBag();
     let q = (typeof forcedQ === 'string' ? forcedQ : chatText.value.trim());
-    if (!q && !pendingImage) return;
+    if (!q && !pendingImage) { if (typeof forcedQ !== 'string') { showToast('Pehle sawal likho, phir Bhejo dabao.'); chatText.focus(); } return; }
     if (!anyKey(keyBag)) { addMsg('sys', 'Pehle ⚙ Settings page me jaakar kisi ek provider ki API key daal kar Save karo. Sab free hain: Groq (console.groq.com), Cerebras (cloud.cerebras.ai), Gemini (aistudio.google.com), OpenRouter (openrouter.ai).'); return; }
     if (!q && pendingImage) q = 'Is screenshot ko dekho aur isme jo topic ya doubt hai, wo simple bhasha me samjhao.';
     // Request-size limit + roz ki usage limit/warning (budget protection)
@@ -1783,6 +1808,21 @@ body.fs-l .msg .txt { line-height: 1.75; }
     scrollChat(true);
   }
   sendBtn.addEventListener('click', () => { if (currentAskCtx) stopCurrentAsk(); else askAI(); });
+  // Shortcut help panel (Ctrl+/ ya ? Shortcuts button)
+  (function () {
+    const panel = document.getElementById('shortcutHelp');
+    const btn = document.getElementById('shortcutHelpBtn');
+    const close = document.getElementById('shortcutHelpClose');
+    if (!panel) return;
+    const toggle = (force) => { const showIt = typeof force === 'boolean' ? force : panel.style.display !== 'block'; panel.style.display = showIt ? 'block' : 'none'; if (btn) btn.setAttribute('aria-expanded', showIt ? 'true' : 'false'); };
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.addEventListener('click', () => toggle()); }
+    if (close) close.addEventListener('click', () => { toggle(false); chatText.focus(); });
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === '/') { e.preventDefault(); toggle(); }
+      else if (e.key === 'Escape' && panel.style.display === 'block') toggle(false);
+    });
+    updateCharCount();
+  })();
   chatText.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!currentAskCtx) askAI(); } });
   chatText.addEventListener('input', growInput);
   chatText.addEventListener('paste', (e) => {

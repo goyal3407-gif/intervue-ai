@@ -1,7 +1,7 @@
 # Intervue AI
 
 **A desktop AI assistant for interview preparation and practice.**
-Built by [Goyal Kumar](https://github.com/goyal3407-gif) · Version **1.3.1** · Windows (Electron)
+Built by [Goyal Kumar](https://github.com/goyal3407-gif) · Version **1.3.2** · Windows (Electron)
 
 Intervue AI is a Windows desktop app with a main window and a compact floating
 chat window. It connects to AI providers using **your own API keys** — keys are
@@ -30,6 +30,23 @@ when available. No keys are bundled with the app.
   `safeStorage` where the OS supports it.
 - **Windows installer** — packaged with electron-builder (NSIS installer +
   ZIP), with desktop and Start Menu shortcuts.
+
+## What's new in 1.3.2
+
+- **Character counter** under the question box in both windows (warns near
+  the 8,000-character limit, red when over it).
+- **Empty-send feedback** — pressing Send with no question now tells you to
+  write one first instead of doing nothing.
+- **Shortcut help panel** — `? Shortcuts` button or `Ctrl+/` in the main
+  window lists every keyboard shortcut.
+- **Custom provider validation** — base URL must be a valid `https://` URL
+  (plain `http://` only for `localhost`), with a clear error and focus back
+  on the field.
+- **Copy feedback** — the Copy button confirms with "✓ Copied".
+- **Floating-window draft autosave** — a half-typed question survives
+  closing/reloading the floating window.
+- **Accessibility** — screen-reader live regions for status messages,
+  labels on settings/interview fields, and visible keyboard focus rings.
 
 ## Tech stack
 

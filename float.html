@@ -342,6 +342,12 @@ body.listening #liveBtnHead { animation: pulseRed 1.1s ease-in-out infinite; }
 #stLive.on { color: #D64545; font-weight: 700; }
 
 #interviewBtnF.on { background: var(--accent); color: #fff; }
+
+  /* v1.3.2 UX pass */
+  #charCount { font-size: 11px; opacity: .65; white-space: nowrap; align-self: center; }
+  #charCount.warn { color: #fbbf24; opacity: 1; }
+  #charCount.over { color: #f87171; opacity: 1; font-weight: 700; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid #60a5fa; outline-offset: 1px; }
 </style>
 
 <style>
@@ -457,7 +463,8 @@ body.collapsed #resizeGrip { display: none; }
       <button id="shotBtn" title="Poori screen ka screenshot lo">&#128247;</button>
       <button id="listenBtn" title="Live Class Mode — student ka sawal live translate + live jawab">&#127911;</button>
       <button id="micBtn" title="Bol kar doubt puchho">&#127908;</button>
-      <textarea id="chatText" rows="1" placeholder="Apna sawal likho..." aria-label="Apna sawal likho"></textarea>
+      <textarea id="chatText" rows="1" placeholder="Apna sawal likho..." aria-label="Apna sawal likho" aria-describedby="charCount"></textarea>
+      <span id="charCount" title="Sawal ki lambai (zyada se zyada 8000 characters)">0/8000</span>
       <button class="send" id="sendBtn" aria-label="Bhejo">Bhejo</button>
     </div>
   </div>
@@ -852,6 +859,8 @@ body.collapsed #resizeGrip { display: none; }
   function growInput() {
     chatText.style.height = 'auto';
     chatText.style.height = Math.min(chatText.scrollHeight, 110) + 'px';
+    const cc = document.getElementById('charCount');
+    if (cc) { const n = chatText.value.length; cc.textContent = n + '/8000'; cc.className = n > 8000 ? 'over' : (n > 7000 ? 'warn' : ''); }
   }
 
   function addMsg(cls, text, imgUrl) {
@@ -878,7 +887,7 @@ body.collapsed #resizeGrip { display: none; }
       cp.type = 'button';
       cp.textContent = '📋 Copy';
       cp.setAttribute('aria-label', 'Jawab copy karo');
-      cp.addEventListener('click', () => { try { navigator.clipboard.writeText(d._raw || t.textContent); } catch (e) { /* ignore */ } });
+      cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(d._raw || t.textContent); const old = cp.textContent; cp.textContent = '✓ Copied'; setTimeout(() => { cp.textContent = old; }, 1500); } catch (e) { addMsg('sys', 'Copy nahi ho paya — jawab select karke Ctrl+C dabao.'); } });
       const rg = document.createElement('button');
       rg.type = 'button';
       rg.textContent = '🔄 Dobara';
@@ -955,7 +964,7 @@ body.collapsed #resizeGrip { display: none; }
     pendingImage = url;
     attachImg.src = url;
     attachPreview.style.display = 'flex';
-    chatText.value = '';
+    chatText.value = ''; try { localStorage.removeItem('scp_float_draft'); } catch (e) { /* ignore */ }
     await askAI('Is screenshot ko dekho aur isme jo topic ya doubt hai, wo simple bhasha me samjhao.');
   });
 
@@ -1025,7 +1034,7 @@ body.collapsed #resizeGrip { display: none; }
     if (keys && typeof keys.cache === 'string') floatCacheStr = keys.cache;
     await mergeSharedState(keys);
     let q = (typeof forcedQ === 'string' ? forcedQ : chatText.value.trim());
-    if (!q && !pendingImage) return;
+    if (!q && !pendingImage) { if (typeof forcedQ !== 'string') { addMsg('sys', 'Pehle sawal likho, phir Bhejo dabao.'); chatText.focus(); } return; }
     if (!anyKey(keyBag)) { addMsg('sys', 'Pehle main window ke ⚙ Settings page me kisi ek provider ki API key daal kar Save karo. Wahi key yahan apne aap chalegi.'); return; }
     if (!q && pendingImage) q = 'Is screenshot ko dekho aur isme jo topic ya doubt hai, wo simple bhasha me samjhao.';
     if (q.length > 8000) { addMsg('sys', 'Sawal bahut lamba hai (8000 characters se zyada). Thoda chhota karke bhejo.'); return; }
@@ -1038,7 +1047,7 @@ body.collapsed #resizeGrip { display: none; }
       const hit = cacheGet(q);
       if (hit) {
         addMsg('user', q.length > 220 ? q.slice(0, 220) + '...' : q);
-        chatText.value = '';
+        chatText.value = ''; try { localStorage.removeItem('scp_float_draft'); } catch (e) { /* ignore */ }
         growInput();
         const cb = addMsg('ai', '');
         cb._raw = hit.a;
@@ -1066,7 +1075,7 @@ body.collapsed #resizeGrip { display: none; }
     lastUserQ = q;
     lastAskImg = imgForThisMsg;
     addMsg('user', q.length > 220 ? q.slice(0, 220) + '...' : q, imgForThisMsg || undefined);
-    chatText.value = '';
+    chatText.value = ''; try { localStorage.removeItem('scp_float_draft'); } catch (e) { /* ignore */ }
     growInput();
     pendingImage = null;
     attachPreview.style.display = 'none';
@@ -1122,6 +1131,9 @@ body.collapsed #resizeGrip { display: none; }
   sendBtn.addEventListener('click', () => { if (currentAskCtx) stopCurrentAsk(); else askAI(); });
   chatText.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!currentAskCtx) askAI(); } });
   chatText.addEventListener('input', growInput);
+  // Draft autosave: aadha likha sawal window band/reload par bhi bacha rahe.
+  chatText.addEventListener('input', () => { try { if (chatText.value) localStorage.setItem('scp_float_draft', chatText.value); else localStorage.removeItem('scp_float_draft'); } catch (e) { /* ignore */ } });
+  try { const _fd = localStorage.getItem('scp_float_draft'); if (_fd && !chatText.value) { chatText.value = _fd; growInput(); } } catch (e) { /* ignore */ }
   chatText.addEventListener('paste', (e) => {
     try {
       const items = (e.clipboardData && e.clipboardData.items) || [];
